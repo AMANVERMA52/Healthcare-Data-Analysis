@@ -1,0 +1,4 @@
+ec_ClaimNo,ec_ServiceDateFrom,cd_ProcedureCode,cd_Amount,pc_ClaimID,pc_Received Date,pcla_AdjustmentReason,cp_PayerName
+CLM-001,2024-01-01,99213,150.0,CLM-001,2024-01-10,16,Aetna
+CLM-002,2024-02-01,99214,200.0,CLM-002,2024-02-15,18,BlueCross
+CLM-003,2023-01-01,36415,50.0,CLM-003,2024-05-01,29,Medicare
