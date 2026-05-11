@@ -1,4 +1,4 @@
-Executive Summary
+1.Executive Summary
 The Hybrid RCM Intelligence System is a production-grade automation pipeline designed to resolve medical claim denials. By merging 837 (Claims) and 835 (Remittances) data, the system identifies the root causes of non-payment.
 
 Dual-Layer Architecture: Combines a Deterministic Rule Engine for high-speed compliance and Meta’s Llama 3 (8B) for complex clinical reasoning.
@@ -43,6 +43,8 @@ The system was validated against a mock healthcare dataset to test the interacti
 
 Performance Summary:
 The pipeline processed multiple claim types with 100% accuracy in logic routing. CLM-001 (Complex) utilized the Llama 3 AI to identify a missing Modifier 25 and generate an appeal plan. Meanwhile, CLM-002 and CLM-003 were handled by the Rule Engine, which triggered "Hard Denials" for a Duplicate Submission (CARC 18) and a Timely Filing Violation (486-day lag), respectively. This proves the system's ability to reduce LLM compute costs while maintaining deep analytical capabilities for non-standard cases.
+
+
 5. Key Professional Highlights
 🔒 HIPAA Compliance: Using Ollama for local inference ensures patient data never leaves the local network.
 
