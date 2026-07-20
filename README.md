@@ -1,53 +1,333 @@
-1.Executive Summary
-The Hybrid RCM Intelligence System is a production-grade automation pipeline designed to resolve medical claim denials. By merging 837 (Claims) and 835 (Remittances) data, the system identifies the root causes of non-payment.
+# Hybrid Neuro-Symbolic Healthcare Claims Intelligence System
 
-Dual-Layer Architecture: Combines a Deterministic Rule Engine for high-speed compliance and Meta’s Llama 3 (8B) for complex clinical reasoning.
+A production-oriented AI system that automates healthcare claim denial analysis by combining **deterministic billing rules** with **local Large Language Model (LLM) reasoning**.
 
-Privacy-First: The system is 100% HIPAA-compliant, running entirely on local edge hardware with zero data leakage to the cloud.
+The system processes healthcare claim workflows by integrating **837 claim transactions** and **835 remittance records**, identifying denial root causes, and generating actionable recovery recommendations using a hybrid decision architecture.
 
-Cost-Efficient: Eliminates expensive API subscription fees by using local inference.
+---
 
-🛠 2. Tech Stack
-Language: Python 3.10+
+# Overview
 
-Data Engineering: Pandas, NumPy
+Healthcare claim denials require both:
 
-AI Orchestration: Ollama API
+- **Rule-based validation** for deterministic billing issues
+- **Contextual reasoning** for complex documentation and coding problems
 
-Model: Meta Llama 3 (8B)
+Using only rules makes the system rigid, while using only LLMs introduces unnecessary cost, latency, and potential hallucination risks.
 
-Environment: Windows PowerShell / Virtual Environment (venv)
+This project implements a **hybrid neuro-symbolic architecture**:
 
-🏗 3. Project Lifecycle & Methodology
-Phase I: Schema-Driven Data Engineering
-The Challenge: The project began with only attribute definitions (Data Dictionary) rather than raw datasets.
+```
+                  Healthcare Claim Data
+                          |
+                          v
+                 EDI Processing Pipeline
+                          |
+                          v
+              +--------------------------+
+              |     Decision Router      |
+              +--------------------------+
+                    /              \
+                   /                \
+                  v                  v
 
-The Solution: I performed Schema-First Development, mapping disparate attributes like ec_ClaimNo (Submissions) to pc_ClaimID (Remittances).
+        Rule-Based Engine        Llama 3 (8B)
+        (Symbolic Layer)         (Neural Layer)
 
-Data Simulation: Developed a synthetic data generator to create realistic 837/835 EDI interchanges, ensuring the pipeline was robust before processing real-world data.
+        Deterministic            Complex reasoning
+        billing rules             & recommendations
 
-Phase II: The Hybrid Decision Architecture
-I implemented a tiered strategy to optimize for both speed and intelligence:
+                   \                /
+                    \              /
+                     v            v
 
-Layer 1: Rule Engine (rules.py): Codified strict billing regulations. If a claim exceeds the 365-day service window, it triggers an immediate "Hard Denial" for Timely Filing. This prevents unnecessary LLM compute for deterministic cases.
+              Denial Analysis Report
+```
 
-Layer 2: Cognitive Analysis (analyzer.py): For complex "Soft Denials" (e.g., missing modifiers), the system invokes Llama 3. Using Prompt Engineering, the AI provides actionable recovery steps in under 50 words.
+---
 
-Phase III: Hardware Optimization & The "Memory Pivot"
-Roadblock: Llama 3 required 4.6 GB RAM, but the system only had 2.5 GB available, causing a 500 Internal Server Error.
+# System Architecture
 
-The Fix: I performed system-level RAM optimization and expanded Windows Virtual Memory (Paging File) to 8GB. This allowed the full Llama 3 model to load and execute, moving the project from failure to a functional inference state.
+## 1. Data Engineering Layer
 
-4. System Performance & Results
-The system was validated against a mock healthcare dataset to test the interaction between the Rule Engine and the AI Analyzer.
+The system follows a **schema-first development approach**.
 
-Performance Summary:
-The pipeline processed multiple claim types with 100% accuracy in logic routing. CLM-001 (Complex) utilized the Llama 3 AI to identify a missing Modifier 25 and generate an appeal plan. Meanwhile, CLM-002 and CLM-003 were handled by the Rule Engine, which triggered "Hard Denials" for a Duplicate Submission (CARC 18) and a Timely Filing Violation (486-day lag), respectively. This proves the system's ability to reduce LLM compute costs while maintaining deep analytical capabilities for non-standard cases.
+Instead of relying on raw healthcare datasets, the pipeline begins from healthcare data definitions and builds structured processing logic.
+
+## Supported Data Sources
+
+### 837 - Healthcare Claim Submission
+
+Contains:
+
+- Patient and provider claim information
+- Service details
+- Procedure codes
+- Claim dates
+- Billing information
 
 
-5. Key Professional Highlights
-🔒 HIPAA Compliance: Using Ollama for local inference ensures patient data never leaves the local network.
+### 835 - Healthcare Remittance Advice
 
-💰 Zero-Cost Inference: Highly sustainable for small-to-medium providers as it requires no monthly API costs.
+Contains:
 
-🧠 Resilience: Demonstrated the ability to troubleshoot socket errors and memory constraints to deliver a high-parameter AI solution on restricted hardware.
+- Payment information
+- Adjustment reasons
+- Denial codes
+- Payer responses
+
+
+The pipeline performs:
+
+- Schema-driven ingestion
+- Claim ID mapping
+- Claim-remittance reconciliation
+- Synthetic EDI transaction generation
+
+---
+
+# Hybrid AI Decision Architecture
+
+## Layer 1: Rule-Based Billing Engine
+
+The symbolic layer handles deterministic denial scenarios.
+
+Examples:
+
+### Timely Filing Violation
+
+```
+IF submission_date - service_date > allowed_window:
+
+    Denial = "Timely Filing Violation"
+```
+
+### Duplicate Claim Detection
+
+```
+IF claim_id exists previously:
+
+    Denial = "Duplicate Submission"
+```
+
+Advantages:
+
+- Fast execution
+- Explainable decisions
+- No model inference cost
+- No hallucination risk
+
+---
+
+## Layer 2: Llama 3 Reasoning Engine
+
+Complex cases are routed to the LLM for contextual analysis.
+
+Example:
+
+Input:
+
+```
+Claim denied due to insufficient documentation.
+Analyze possible causes and recommend recovery steps.
+```
+
+Output:
+
+```
+Possible Cause:
+Missing modifier documentation.
+
+Recommended Action:
+Review clinical notes and submit corrected claim.
+```
+
+The LLM handles:
+
+- Ambiguous denial reasons
+- Documentation analysis
+- Appeal recommendation generation
+- Natural language explanations
+
+---
+
+# Processing Workflow
+
+```
+837 Claim + 835 Remittance
+            |
+            v
+    Data Validation Layer
+            |
+            v
+    Claim-Reconciliation Engine
+            |
+            v
+    Denial Classification
+            |
+     --------------------
+     |                  |
+     v                  v
+
+ Rule Engine        Llama 3
+
+     |                  |
+     --------------------
+            |
+            v
+
+  Final Denial Report
+```
+
+---
+
+# Tech Stack
+
+## Programming
+
+- Python 3.10+
+
+## Data Processing
+
+- Pandas
+- NumPy
+
+## AI / LLM
+
+- Meta Llama 3 (8B)
+- Ollama
+- Prompt Engineering
+
+## Development Environment
+
+- Python Virtual Environment
+- Windows PowerShell
+
+---
+
+# Privacy-Focused Local Inference
+
+Healthcare workflows involve sensitive information, making data privacy an important consideration.
+
+Instead of sending claim information to external APIs, the system performs inference locally:
+
+```
+Healthcare Data
+      |
+      v
+Local Ollama Runtime
+      |
+      v
+Llama 3 Inference
+```
+
+Advantages:
+
+- No external API dependency
+- Reduced data exposure
+- Lower inference cost
+- Offline processing capability
+
+---
+
+# Hardware Optimization
+
+Running an 8B parameter model on limited hardware introduced memory constraints.
+
+## Challenge
+
+Initial inference failed because available system memory was insufficient for model execution.
+
+## Solution
+
+Implemented:
+
+- System memory optimization
+- Virtual memory expansion
+- Local inference configuration tuning
+
+Result:
+
+Successfully deployed Llama 3 inference on constrained hardware.
+
+---
+
+# Validation Results
+
+The system was tested using synthetic healthcare claim scenarios.
+
+## Test Cases
+
+| Claim Type | Processing Method | Result |
+|---|---|---|
+| Missing Modifier | Llama 3 Reasoning | Generated recovery recommendation |
+| Duplicate Submission | Rule Engine | Identified denial reason |
+| Timely Filing Violation | Rule Engine | Detected filing issue |
+
+## Observations
+
+- Deterministic claims were resolved without LLM usage
+- Complex claims were routed for AI reasoning
+- Hybrid architecture reduced unnecessary model inference
+
+---
+
+# Project Structure
+
+```
+Healthcare-Claims-Intelligence/
+│
+├── data/
+│   ├── synthetic_claims/
+│   └── remittance_data/
+│
+├── rules.py
+│   Rule engine implementation
+│
+├── analyzer.py
+│   Llama 3 reasoning module
+│
+├── generator.py
+│   Synthetic EDI generation
+│
+├── pipeline.py
+│   End-to-end workflow
+│
+├── requirements.txt
+└── README.md
+```
+
+---
+
+# Future Improvements
+
+Potential extensions:
+
+- Retrieval-Augmented Generation (RAG) with payer policies
+- Automated ICD/CPT code validation
+- Confidence scoring for LLM outputs
+- Human-in-the-loop approval workflow
+- Integration with real healthcare EDI systems
+- Evaluation benchmark using larger claim datasets
+
+---
+
+# Key Engineering Contributions
+
+This project demonstrates:
+
+- Hybrid AI architecture design
+- Neuro-symbolic reasoning systems
+- Local LLM deployment
+- Healthcare workflow automation
+- Data pipeline engineering
+- Resource-constrained model deployment
+
+---
+
+# Author
+
+**Aman Verma**
+
+B.Tech Computer Science Engineering  
+IIIT Bhopal
